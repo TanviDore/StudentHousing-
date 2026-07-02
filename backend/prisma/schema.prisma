@@ -1,0 +1,194 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                String           @id @default(uuid())
+  email             String           @unique
+  password          String
+  name              String
+  role              String           // STUDENT, OWNER, ADMIN
+  profilePic        String?
+  verified          Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  // Relations
+  properties        Property[]       @relation("OwnerProperties")
+  bookings          BookingRequest[] @relation("StudentBookings")
+  reviews           Review[]         @relation("StudentReviews")
+  roommateProfile   RoommateProfile? @relation("UserRoommateProfile")
+  expenses          Expense[]        @relation("StudentExpenses")
+  complaints        Complaint[]      @relation("StudentComplaints")
+  ownedComplaints   Complaint[]      @relation("OwnerComplaints")
+  posts             Post[]           @relation("StudentPosts")
+  comments          Comment[]        @relation("StudentComments")
+  sentMessages      ChatMessage[]    @relation("SenderMessages")
+  receivedMessages  ChatMessage[]    @relation("ReceiverMessages")
+}
+
+model Property {
+  id              String           @id @default(uuid())
+  name            String
+  type            String           // APARTMENT, PG, HOSTEL, SHARED
+  rent            Float
+  deposit         Float
+  address         String
+  city            String
+  nearbyCollege   String
+  roomType        String           // SINGLE, DOUBLE, TRIPLE
+  sharingType     String           // PRIVATE, SHARED
+  gender          String           // BOYS, GIRLS, COED
+  furnished       String           // FULLY, SEMI, UNFURNISHED
+  latitude        Float
+  longitude       Float
+  safetyScore     Float            @default(0.0)
+  
+  // Amenities
+  wifi            Boolean          @default(false)
+  ac              Boolean          @default(false)
+  parking         Boolean          @default(false)
+  food            Boolean          @default(false)
+  laundry         Boolean          @default(false)
+  petFriendly     Boolean          @default(false)
+  
+  // Media & Tours (Comma-separated URLs or Mock links)
+  images          String           // Comma-separated or JSON array of image URLs
+  videoTour       String?
+  virtualTour360  String?
+  
+  verified        Boolean          @default(false)
+  availability    Boolean          @default(true)
+  
+  ownerId         String
+  owner           User             @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Cascade)
+  
+  bookings        BookingRequest[]
+  reviews         Review[]
+  complaints      Complaint[]
+}
+
+model BookingRequest {
+  id          String   @id @default(uuid())
+  studentId   String
+  student     User     @relation("StudentBookings", fields: [studentId], references: [id], onDelete: Cascade)
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  message     String?
+  createdAt   DateTime @default(now())
+}
+
+model Review {
+  id            String   @id @default(uuid())
+  rating        Int      // 1-5 overall
+  cleanliness   Int      // 1-5
+  ownerBehavior Int      // 1-5
+  foodQuality   Int      // 1-5
+  internet      Int      // 1-5
+  security      Int      // 1-5
+  noiseLevel    Int      // 1-5
+  maintenance   Int      // 1-5
+  comment       String
+  
+  studentId     String
+  student       User     @relation("StudentReviews", fields: [studentId], references: [id], onDelete: Cascade)
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  
+  createdAt     DateTime @default(now())
+}
+
+model RoommateProfile {
+  id            String   @id @default(uuid())
+  gender        String   // MALE, FEMALE, OTHER
+  age           Int
+  college       String
+  budget        Float
+  studyHours    String   // MORNING, EVENING, NIGHT, FLEXIBLE
+  sleepSchedule String   // EARLY, LATE, FLEXIBLE
+  smoking       Boolean  @default(false)
+  drinking      Boolean  @default(false)
+  foodPref      String   // VEG, NON_VEG, BOTH
+  language      String
+  cleanliness   String   // HIGH, MEDIUM, LOW
+  hobbies       String   // comma-separated list
+  
+  userId        String   @unique
+  user          User     @relation("UserRoommateProfile", fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Expense {
+  id          String   @id @default(uuid())
+  category    String   // RENT, FOOD, ELECTRICITY, LAUNDRY, INTERNET, TRAVEL
+  amount      Float
+  date        DateTime
+  description String?
+  
+  studentId   String
+  student     User     @relation("StudentExpenses", fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Complaint {
+  id          String   @id @default(uuid())
+  category    String   // WATER, ELECTRICITY, WIFI, FOOD, MAINTENANCE
+  description String
+  status      String   @default("PENDING") // PENDING, IN_PROGRESS, RESOLVED
+  
+  studentId   String
+  student     User     @relation("StudentComplaints", fields: [studentId], references: [id], onDelete: Cascade)
+  
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  
+  ownerId     String
+  owner       User     @relation("OwnerComplaints", fields: [ownerId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+}
+
+model Post {
+  id          String    @id @default(uuid())
+  title       String
+  content     String
+  likesCount  Int       @default(0)
+  
+  studentId   String
+  student     User      @relation("StudentPosts", fields: [studentId], references: [id], onDelete: Cascade)
+  
+  comments    Comment[]
+  createdAt   DateTime  @default(now())
+}
+
+model Comment {
+  id          String   @id @default(uuid())
+  content     String
+  
+  studentId   String
+  student     User     @relation("StudentComments", fields: [studentId], references: [id], onDelete: Cascade)
+  
+  postId      String
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+}
+
+model ChatMessage {
+  id          String   @id @default(uuid())
+  senderId    String
+  sender      User     @relation("SenderMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  
+  receiverId  String
+  receiver    User     @relation("ReceiverMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  
+  content     String?
+  image       String?
+  document    String?
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}

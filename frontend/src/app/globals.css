@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f1f3fe;
+  --foreground: #1e2238;
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-border: rgba(165, 180, 252, 0.35);
+  --accent-color: #5b4bfb;
+  --accent-hover: #4333e2;
+  --text-muted: #5e6485;
+  --shadow-color: rgba(91, 75, 251, 0.08);
+  --glass-blur: blur(16px);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism Design Classes */
+.glass-panel {
+  background: var(--card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.03), 0 4px 12px 0 var(--shadow-color);
+  border-radius: 1rem;
+}
+
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 0.75rem;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.05), 0 8px 20px 0 var(--shadow-color);
+  border-color: var(--accent-color);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--card-border);
+  color: var(--foreground);
+  transition: all 0.2s ease;
+  border-radius: 0.5rem;
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--shadow-color);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.glass-btn {
+  background: linear-gradient(135deg, var(--accent-color) 0%, #4f46e5 100%);
+  color: white;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 14px 0 var(--shadow-color);
+}
+
+.glass-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px 0 var(--shadow-color);
+  filter: brightness(1.1);
+}
+
+/* Background animated glowing meshes */
+.hero-glow-1 {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(0,0,0,0) 70%);
+  top: -10%;
+  left: -10%;
+  z-index: -1;
+  pointer-events: none;
+  animation: float 20s infinite alternate;
+}
+
+.hero-glow-2 {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.1) 0%, rgba(0,0,0,0) 70%);
+  bottom: 10%;
+  right: -5%;
+  z-index: -1;
+  pointer-events: none;
+  animation: float 25s infinite alternate-reverse;
+}
+
+@keyframes float {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(50px, 30px) scale(1.1); }
+  100% { transform: translate(-20px, -50px) scale(0.9); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--card-border);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+}
+
+/* Leaflet Map Custom Style to fit theme */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--card-border);
+  z-index: 10;
+}
+/* Select fields override to adapt to light and dark theme variables */
+select.glass-input {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--card-border) !important;
+}
+
+select.glass-input option, select option {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+
