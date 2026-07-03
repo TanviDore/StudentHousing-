@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api';
 import { useCompare } from '@/context/CompareContext';
 import { Search, MapPin, Sparkles, Filter, Check, ListFilter, Compass, ShieldCheck, Heart, Star, Layers, Activity } from 'lucide-react';
+import { CITIES_AND_COLLEGES } from '@/lib/constants';
 
 const MapComponent = dynamic(() => import('@/components/MapComponent'), { ssr: false });
 
@@ -48,15 +49,47 @@ const SearchBoard = () => {
   // Compare Context
   const { addToCompare, compareList, removeFromCompare } = useCompare();
 
+  // Geographic Lookup Helper for centering map on selected colleges
+  const getCollegeCoords = (collegeName: string): [number, number] | null => {
+    for (const city of CITIES_AND_COLLEGES) {
+      const coll = city.colleges.find((c) => c.name === collegeName);
+      if (coll) return [coll.lat, coll.lng];
+    }
+    return null;
+  };
+
+  // Initialize City & College from Query Params
+  const queryCollege = searchParams.get('college') || '';
+  const queryCity = searchParams.get('city') || '';
+  
+  // Find matching city for the selected college if only college was provided
+  let initialCity = queryCity;
+  if (!initialCity && queryCollege) {
+    const foundCity = CITIES_AND_COLLEGES.find((c) => c.colleges.some((col) => col.name === queryCollege));
+    if (foundCity) initialCity = foundCity.name;
+  }
+
+  // Calculate default map center based on selected college/city
+  let initialCenter: [number, number] = [28.6912, 77.2065]; // Delhi North Campus
+  if (queryCollege) {
+    const coords = getCollegeCoords(queryCollege);
+    if (coords) initialCenter = coords;
+  } else if (initialCity) {
+    const cityData = CITIES_AND_COLLEGES.find((c) => c.name === initialCity);
+    if (cityData && cityData.colleges.length > 0) {
+      initialCenter = [cityData.colleges[0].lat, cityData.colleges[0].lng];
+    }
+  }
+
   // Basic States
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
-  const [mapCenter, setMapCenter] = useState<[number, number]>([28.6912, 77.2065]); // default Delhi
+  const [mapCenter, setMapCenter] = useState<[number, number]>(initialCenter);
 
   // Filter States
   const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [city, setCity] = useState(searchParams.get('city') || '');
-  const [college, setCollege] = useState(searchParams.get('college') || '');
+  const [city, setCity] = useState(initialCity);
+  const [college, setCollege] = useState(queryCollege);
   const [budget, setBudget] = useState('15000');
   const [type, setType] = useState('');
   const [gender, setGender] = useState('');
@@ -71,7 +104,13 @@ const SearchBoard = () => {
   // AI Recommendation Mode States
   const [aiMode, setAiMode] = useState(searchParams.get('ai') === 'true');
   const [aiBudget, setAiBudget] = useState('10000');
-  const [aiCollege, setAiCollege] = useState('Delhi University');
+  
+  // AI initial states
+  const aiInitCollege = queryCollege || 'Delhi University';
+  const aiInitCityData = CITIES_AND_COLLEGES.find((c) => c.colleges.some((col) => col.name === aiInitCollege)) || CITIES_AND_COLLEGES[0];
+  const [aiCity, setAiCity] = useState(aiInitCityData.name);
+  const [aiCollege, setAiCollege] = useState(aiInitCollege);
+  
   const [aiGender, setAiGender] = useState('BOYS');
   const [aiWifi, setAiWifi] = useState(true);
   const [aiAc, setAiAc] = useState(false);
@@ -115,6 +154,10 @@ const SearchBoard = () => {
         if (data.length > 0) {
           // Adjust map center to first matching property coords
           setMapCenter([data[0].latitude, data[0].longitude]);
+        } else if (college) {
+          // Centering on college coordinates even if no properties found
+          const coords = getCollegeCoords(college);
+          if (coords) setMapCenter(coords);
         }
         setLoading(false);
       })
@@ -147,6 +190,9 @@ const SearchBoard = () => {
         setProperties(data.map((r) => r.property));
         if (data.length > 0) {
           setMapCenter([data[0].property.latitude, data[0].property.longitude]);
+        } else if (aiCollege) {
+          const coords = getCollegeCoords(aiCollege);
+          if (coords) setMapCenter(coords);
         }
         setLoading(false);
         setRunningAI(false);
@@ -156,6 +202,22 @@ const SearchBoard = () => {
         setLoading(false);
         setRunningAI(false);
       });
+  };
+
+  const handleCollegeChange = (colName: string) => {
+    setCollege(colName);
+    const coords = getCollegeCoords(colName);
+    if (coords) {
+      setMapCenter(coords);
+    }
+  };
+
+  const handleAiCollegeChange = (colName: string) => {
+    setAiCollege(colName);
+    const coords = getCollegeCoords(colName);
+    if (coords) {
+      setMapCenter(coords);
+    }
   };
 
   const handleToggleCompare = (property: Property) => {
@@ -168,7 +230,7 @@ const SearchBoard = () => {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 gap-0 relative bg-[#f1f3fe] text-[#1e2238]">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 gap-0 relative bg-[#f0f7ff] text-[#0f172a]">
       {/* Sidebar Filters - 3 columns */}
       <div className="lg:col-span-3 border-r border-slate-200 dark:border-slate-800 p-6 overflow-y-auto max-h-screen bg-slate-100/50 dark:bg-slate-900/30 backdrop-blur-md">
         {/* Toggle AI recommendation mode vs standard filter search */}
@@ -205,15 +267,34 @@ const SearchBoard = () => {
             </div>
 
             <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Your City</label>
+              <select
+                value={aiCity}
+                onChange={(e) => {
+                  setAiCity(e.target.value);
+                  setAiCollege('');
+                }}
+                className="glass-input px-3 py-1.5 w-full text-xs"
+              >
+                <option value="">Select City</option>
+                {CITIES_AND_COLLEGES.map((c) => (
+                  <option key={c.name} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
               <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Your College</label>
               <select
                 value={aiCollege}
-                onChange={(e) => setAiCollege(e.target.value)}
-                className="glass-input px-3 py-1.5 w-full text-xs"
+                disabled={!aiCity}
+                onChange={(e) => handleAiCollegeChange(e.target.value)}
+                className="glass-input px-3 py-1.5 w-full text-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <option value="Delhi University">Delhi University</option>
-                <option value="IIT Bombay">IIT Bombay</option>
-                <option value="LPU">LPU</option>
+                <option value="">{aiCity ? 'Select College' : 'Select City First'}</option>
+                {CITIES_AND_COLLEGES.find((c) => c.name === aiCity)?.colleges.map((coll) => (
+                  <option key={coll.name} value={coll.name}>{coll.name}</option>
+                ))}
               </select>
             </div>
 
@@ -264,7 +345,7 @@ const SearchBoard = () => {
             <button
               onClick={runAIRecommendations}
               disabled={runningAI}
-              className="w-full glass-btn py-2 text-xs font-bold flex items-center justify-center space-x-2 bg-gradient-to-r from-rose-500 to-indigo-500"
+              className="w-full glass-btn py-2 text-xs font-bold flex items-center justify-center space-x-2 bg-gradient-to-r from-blue-600 to-sky-600"
             >
               <Sparkles size={14} />
               <span>{runningAI ? 'Recommending...' : 'Apply AI recommendation'}</span>
@@ -289,13 +370,16 @@ const SearchBoard = () => {
               <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">City Hub</label>
               <select
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  setCollege('');
+                }}
                 className="glass-input px-3 py-1.5 w-full text-xs"
               >
                 <option value="">All Cities</option>
-                <option value="Delhi">Delhi</option>
-                <option value="Mumbai">Mumbai</option>
-                <option value="Jalandhar">Jalandhar</option>
+                {CITIES_AND_COLLEGES.map((c) => (
+                  <option key={c.name} value={c.name}>{c.name}</option>
+                ))}
               </select>
             </div>
 
@@ -303,13 +387,14 @@ const SearchBoard = () => {
               <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Near College</label>
               <select
                 value={college}
-                onChange={(e) => setCollege(e.target.value)}
-                className="glass-input px-3 py-1.5 w-full text-xs"
+                disabled={!city}
+                onChange={(e) => handleCollegeChange(e.target.value)}
+                className="glass-input px-3 py-1.5 w-full text-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <option value="">All Colleges</option>
-                <option value="Delhi University">Delhi University</option>
-                <option value="IIT Bombay">IIT Bombay</option>
-                <option value="LPU">LPU</option>
+                <option value="">{city ? 'All Colleges' : 'Select City First'}</option>
+                {CITIES_AND_COLLEGES.find((c) => c.name === city)?.colleges.map((coll) => (
+                  <option key={coll.name} value={coll.name}>{coll.name}</option>
+                ))}
               </select>
             </div>
 

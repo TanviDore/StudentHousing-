@@ -44,7 +44,7 @@ const ProfilePage = () => {
   if (!user) return null;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-16 bg-[#f1f3fe] text-[#1e2238]">
+    <div className="max-w-2xl mx-auto px-4 py-16 bg-[#f0f7ff] text-[#0f172a]">
       <div className="flex items-center space-x-3 mb-8 pb-4 border-b border-slate-200 dark:border-slate-800">
         <User size={32} className="text-indigo-400" />
         <div>

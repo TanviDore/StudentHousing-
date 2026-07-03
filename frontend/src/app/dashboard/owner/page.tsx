@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useSocket } from '@/context/SocketContext';
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { LayoutDashboard, CheckCircle, XCircle, Users, Activity, Layers, PlusCircle, AlertCircle, Check } from 'lucide-react';
+import { CITIES_AND_COLLEGES } from '@/lib/constants';
 
 interface OwnerSummary {
   totalProperties: number;
@@ -52,8 +53,8 @@ const OwnerDashboardPage = () => {
   const [rent, setRent] = useState('');
   const [deposit, setDeposit] = useState('');
   const [address, setAddress] = useState('');
-  const [city, setCity] = useState('Delhi');
-  const [nearbyCollege, setNearbyCollege] = useState('Delhi University');
+  const [city, setCity] = useState('');
+  const [nearbyCollege, setNearbyCollege] = useState('');
   const [roomType, setRoomType] = useState('SINGLE');
   const [sharingType, setSharingType] = useState('PRIVATE');
   const [gender, setGender] = useState('COED');
@@ -130,6 +131,24 @@ const OwnerDashboardPage = () => {
     setWarningMsg(null);
     setSubmitting(true);
 
+    if (!city || !nearbyCollege) {
+      setCreateError('Please select both a city and a nearby college.');
+      setSubmitting(false);
+      return;
+    }
+
+    // Look up coordinates based on selected college and city
+    let lat = 0;
+    let lng = 0;
+    const foundCity = CITIES_AND_COLLEGES.find((c) => c.name === city);
+    if (foundCity) {
+      const foundColl = foundCity.colleges.find((col) => col.name === nearbyCollege);
+      if (foundColl) {
+        lat = foundColl.lat;
+        lng = foundColl.lng;
+      }
+    }
+
     const body = {
       name,
       type,
@@ -149,8 +168,8 @@ const OwnerDashboardPage = () => {
       laundry,
       petFriendly,
       images,
-      latitude: city === 'Delhi' ? 28.6912 : city === 'Mumbai' ? 19.1254 : 31.2536,
-      longitude: city === 'Delhi' ? 77.2065 : city === 'Mumbai' ? 72.9166 : 75.7037,
+      latitude: lat,
+      longitude: lng,
     };
 
     try {
@@ -180,7 +199,7 @@ const OwnerDashboardPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#f1f3fe] text-[#1e2238]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#f0f7ff] text-[#0f172a]">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">
@@ -245,12 +264,16 @@ const OwnerDashboardPage = () => {
               <label className="block mb-1">City Hub</label>
               <select
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="glass-input px-3 py-1.5 w-full bg-transparent"
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  setNearbyCollege('');
+                }}
+                className="glass-input px-3 py-1.5 w-full bg-transparent text-sm"
               >
-                <option value="Delhi">Delhi</option>
-                <option value="Mumbai">Mumbai</option>
-                <option value="Jalandhar">Jalandhar</option>
+                <option value="">Select City</option>
+                {CITIES_AND_COLLEGES.map((c) => (
+                  <option key={c.name} value={c.name}>{c.name}</option>
+                ))}
               </select>
             </div>
 
@@ -282,12 +305,14 @@ const OwnerDashboardPage = () => {
               <label className="block mb-1">Near College</label>
               <select
                 value={nearbyCollege}
+                disabled={!city}
                 onChange={(e) => setNearbyCollege(e.target.value)}
-                className="glass-input px-3 py-1.5 w-full bg-transparent"
+                className="glass-input px-3 py-1.5 w-full bg-transparent text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <option value="Delhi University">Delhi University</option>
-                <option value="IIT Bombay">IIT Bombay</option>
-                <option value="LPU">LPU</option>
+                <option value="">{city ? 'Select College' : 'Select City First'}</option>
+                {CITIES_AND_COLLEGES.find((c) => c.name === city)?.colleges.map((coll) => (
+                  <option key={coll.name} value={coll.name}>{coll.name}</option>
+                ))}
               </select>
             </div>
 

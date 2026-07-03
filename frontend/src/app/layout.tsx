@@ -31,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#f1f3fe] text-[#1e2238]">
+      <body className="min-h-full flex flex-col bg-[#f0f7ff] text-[#0f172a]">
         <ThemeProvider>
           <AuthProvider>
             <SocketProvider>

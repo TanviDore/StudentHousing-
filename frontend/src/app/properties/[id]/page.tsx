@@ -207,7 +207,7 @@ const PropertyDetailPage = () => {
   const imagesList = property.images.split(',').map((img) => img.trim());
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#f1f3fe] text-[#1e2238]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#f0f7ff] text-[#0f172a]">
       {/* 1. Header Title */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>

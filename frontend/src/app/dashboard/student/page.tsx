@@ -197,7 +197,7 @@ const StudentDashboard = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#f1f3fe] text-[#1e2238]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#f0f7ff] text-[#0f172a]">
       <div className="flex items-center space-x-3 mb-8">
         <MessageSquare size={32} className="text-indigo-400" />
         <div>

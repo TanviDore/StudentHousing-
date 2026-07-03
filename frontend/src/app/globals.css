@@ -1,14 +1,30 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-indigo-50: #f0f7ff;
+  --color-indigo-100: #e0f2fe;
+  --color-indigo-200: #bae6fd;
+  --color-indigo-300: #7dd3fc;
+  --color-indigo-400: #38bdf8;
+  --color-indigo-500: #0ea5e9;
+  --color-indigo-600: #2563eb;
+  --color-indigo-700: #1d4ed8;
+  --color-indigo-800: #1e40af;
+  --color-indigo-900: #1e3a8a;
+  --color-indigo-950: #172554;
+}
+
 :root {
-  --background: #f1f3fe;
-  --foreground: #1e2238;
-  --card-bg: rgba(255, 255, 255, 0.85);
-  --card-border: rgba(165, 180, 252, 0.35);
-  --accent-color: #5b4bfb;
-  --accent-hover: #4333e2;
-  --text-muted: #5e6485;
-  --shadow-color: rgba(91, 75, 251, 0.08);
+  --background: #f0f7ff; /* Premium light ice-blue background */
+  --foreground: #0f172a; /* Deep slate navy for high text contrast */
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --card-border: rgba(186, 230, 253, 0.5);
+  --accent-color: #2563eb; /* Cobalt blue accent */
+  --accent-hover: #1d4ed8;
+  --text-muted: #475569; /* Slate gray */
+  --shadow-color: rgba(37, 99, 235, 0.08); /* Blue shadow */
   --glass-blur: blur(16px);
 }
 
@@ -26,7 +42,7 @@ body {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--card-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.03), 0 4px 12px 0 var(--shadow-color);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.02), 0 4px 12px 0 var(--shadow-color);
   border-radius: 1rem;
 }
 
@@ -42,7 +58,7 @@ body {
 
 .glass-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.05), 0 8px 20px 0 var(--shadow-color);
+  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.04), 0 8px 20px 0 var(--shadow-color);
   border-color: var(--accent-color);
 }
 
@@ -63,7 +79,7 @@ body {
 }
 
 .glass-btn {
-  background: linear-gradient(135deg, var(--accent-color) 0%, #4f46e5 100%);
+  background: linear-gradient(135deg, var(--accent-color) 0%, #1e40af 100%);
   color: white;
   border-radius: 0.5rem;
   font-weight: 500;
@@ -82,7 +98,7 @@ body {
   position: absolute;
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(0,0,0,0) 70%);
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, rgba(0,0,0,0) 70%);
   top: -10%;
   left: -10%;
   z-index: -1;
@@ -94,7 +110,7 @@ body {
   position: absolute;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(244, 63, 94, 0.1) 0%, rgba(0,0,0,0) 70%);
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.1) 0%, rgba(0,0,0,0) 70%);
   bottom: 10%;
   right: -5%;
   z-index: -1;

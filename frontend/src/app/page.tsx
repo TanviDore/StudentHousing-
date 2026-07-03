@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api';
 import { Search, MapPin, Sparkles, Users, Star, Compass, ArrowRight, ShieldCheck, HelpCircle, CheckCircle, MessageSquare, Send } from 'lucide-react';
+import { CITIES_AND_COLLEGES } from '@/lib/constants';
 
 interface Property {
   id: string;
@@ -40,6 +41,11 @@ const Homepage = () => {
       .catch((err) => console.error('Fetch properties error:', err));
   }, []);
 
+  const handleCityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedCity(e.target.value);
+    setSelectedCollege('');
+  };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     let url = `/search?search=${encodeURIComponent(searchQuery)}`;
@@ -70,8 +76,12 @@ const Homepage = () => {
     }
   };
 
+  // Get active colleges list for dropdown filtering
+  const activeCityData = CITIES_AND_COLLEGES.find((c) => c.name === selectedCity);
+  const collegeOptions = activeCityData ? activeCityData.colleges : [];
+
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#f1f3fe] text-[#1e2238]">
+    <div className="min-h-screen relative overflow-hidden bg-[#f0f7ff] text-[#0f172a]">
       {/* Glow overlays */}
       <div className="hero-glow-1" />
       <div className="hero-glow-2" />
@@ -79,14 +89,14 @@ const Homepage = () => {
       {/* 1. Hero Section */}
       <section className="relative pt-20 pb-24 md:pt-32 md:pb-36 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="max-w-4xl mx-auto space-y-6">
-          <div className="inline-flex items-center space-x-2 bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider animate-pulse">
+          <div className="inline-flex items-center space-x-2 bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider animate-pulse">
             <Sparkles size={14} />
             <span>Exclusively for Bachelor Students</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
             Find Your Next Perfect Student Home near{' '}
-            <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-rose-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500 bg-clip-text text-transparent">
               College
             </span>
           </h1>
@@ -97,7 +107,7 @@ const Homepage = () => {
           {/* Quick Search Panel */}
           <form
             onSubmit={handleSearch}
-            className="glass-panel p-4 mt-10 max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-3 border border-slate-200/80 dark:border-white/10 shadow-2xl rounded-2xl text-left"
+            className="glass-panel p-4 mt-10 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-5 gap-3 border border-slate-200/80 dark:border-white/10 shadow-2xl rounded-2xl text-left"
           >
             <div className="md:col-span-2">
               <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Search Keywords</label>
@@ -114,16 +124,31 @@ const Homepage = () => {
             </div>
 
             <div>
+              <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">City Hub</label>
+              <select
+                value={selectedCity}
+                onChange={handleCityChange}
+                className="glass-input px-3 py-1.5 w-full text-sm"
+              >
+                <option value="">All Cities</option>
+                {CITIES_AND_COLLEGES.map((city) => (
+                  <option key={city.name} value={city.name}>{city.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
               <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Near College</label>
               <select
                 value={selectedCollege}
                 onChange={(e) => setSelectedCollege(e.target.value)}
-                className="glass-input px-3 py-1.5 w-full text-sm"
+                disabled={!selectedCity}
+                className="glass-input px-3 py-1.5 w-full text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <option value="">All Colleges</option>
-                <option value="Delhi University">Delhi University</option>
-                <option value="IIT Bombay">IIT Bombay</option>
-                <option value="LPU">LPU</option>
+                <option value="">{selectedCity ? 'All Colleges' : 'Select City First'}</option>
+                {collegeOptions.map((coll) => (
+                  <option key={coll.name} value={coll.name}>{coll.name}</option>
+                ))}
               </select>
             </div>
 

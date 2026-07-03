@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { Users, Sparkles, User, HelpCircle, MessageSquare, PlusCircle, CheckCircle, AlertCircle, Heart } from 'lucide-react';
+import { CITIES_AND_COLLEGES } from '@/lib/constants';
 
 interface RoommateMatch {
   profile: {
@@ -39,6 +40,7 @@ const RoommateFinderPage = () => {
   // Form states
   const [gender, setGender] = useState('MALE');
   const [age, setAge] = useState('20');
+  const [city, setCity] = useState('Delhi');
   const [college, setCollege] = useState('Delhi University');
   const [budget, setBudget] = useState('8000');
   const [studyHours, setStudyHours] = useState('EVENING');
@@ -69,6 +71,11 @@ const RoommateFinderPage = () => {
           setGender(data.gender);
           setAge(String(data.age));
           setCollege(data.college);
+
+          // Find corresponding city from constants
+          const foundCity = CITIES_AND_COLLEGES.find((c) => c.colleges.some((col) => col.name === data.college));
+          if (foundCity) setCity(foundCity.name);
+
           setBudget(String(data.budget));
           setStudyHours(data.studyHours);
           setSleepSchedule(data.sleepSchedule);
@@ -89,6 +96,7 @@ const RoommateFinderPage = () => {
         setProfileLoading(false);
       });
   };
+
 
   const fetchMatches = () => {
     setLoadingMatches(true);
@@ -155,7 +163,7 @@ const RoommateFinderPage = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#f1f3fe] text-[#1e2238]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#f0f7ff] text-[#0f172a]">
       <div className="flex items-center space-x-3 mb-8">
         <Users size={32} className="text-indigo-400" />
         <div>
@@ -213,16 +221,35 @@ const RoommateFinderPage = () => {
                 />
               </div>
 
-              <div className="col-span-2">
+              <div>
+                <label className="block text-slate-500 mb-1">City Hub</label>
+                <select
+                  value={city}
+                  onChange={(e) => {
+                    setCity(e.target.value);
+                    setCollege('');
+                  }}
+                  className="glass-input px-3 py-1.5 w-full"
+                >
+                  <option value="">Select City</option>
+                  {CITIES_AND_COLLEGES.map((c) => (
+                    <option key={c.name} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
                 <label className="block text-slate-500 mb-1">College/Institution</label>
                 <select
                   value={college}
+                  disabled={!city}
                   onChange={(e) => setCollege(e.target.value)}
-                  className="glass-input px-3 py-1.5 w-full"
+                  className="glass-input px-3 py-1.5 w-full disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <option value="Delhi University">Delhi University</option>
-                  <option value="IIT Bombay">IIT Bombay</option>
-                  <option value="LPU">LPU</option>
+                  <option value="">{city ? 'Select College' : 'Select City First'}</option>
+                  {CITIES_AND_COLLEGES.find((c) => c.name === city)?.colleges.map((coll) => (
+                    <option key={coll.name} value={coll.name}>{coll.name}</option>
+                  ))}
                 </select>
               </div>
 
